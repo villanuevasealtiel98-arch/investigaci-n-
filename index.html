@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3.4.6 Amplificador Diferenciador — Caso de Estudio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a28;
+    --accent: #00e5ff;
+    --accent2: #ff4d6d;
+    --accent3: #b3ff5c;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --border: #2a2a3d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .topic-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #fff 40%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .authors {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    margin-top: 0.5rem;
+  }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    margin: 2rem 0 1.5rem;
+    overflow-x: auto;
+    padding-bottom: 0;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .tab {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.6rem 1.1rem;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab:hover { color: var(--text); }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeUp 0.4s ease both; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+
+  .card h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent3);
+    margin: 1.2rem 0 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .card p { color: #c8c8e0; margin-bottom: 0.6rem; }
+
+  /* FORMULA BOX */
+  .formula-box {
+    background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(179,255,92,0.05));
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    text-align: center;
+    margin: 1rem 0;
+  }
+
+  .formula {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--accent3);
+    letter-spacing: 1px;
+  }
+
+  .formula-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  /* CIRCUIT SVG */
+  .circuit-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    margin: 1rem 0;
+    overflow-x: auto;
+  }
+
+  svg text { font-family: 'Space Mono', monospace; }
+
+  /* HIGHLIGHT GRID */
+  .highlight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .highlight-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .highlight-item.red { border-left-color: var(--accent2); }
+  .highlight-item.green { border-left-color: var(--accent3); }
+
+  .highlight-item .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.3rem;
+  }
+
+  .highlight-item .value {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  /* TABLA */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-top: 0.8rem;
+  }
+
+  th {
+    background: rgba(0,229,255,0.1);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: #c8c8e0;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* QUIZ */
+  .quiz-question {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .quiz-q {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .quiz-q span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(0,229,255,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 0.5rem;
+  }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+  @media (max-width: 500px) { .options { grid-template-columns: 1fr; } }
+
+  .option {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.07);
+  }
+
+  .option.correct { border-color: var(--accent3); background: rgba(179,255,92,0.12); color: var(--accent3); }
+  .option.wrong { border-color: var(--accent2); background: rgba(255,77,109,0.12); color: var(--accent2); }
+  .option:disabled { cursor: default; }
+
+  .feedback {
+    margin-top: 0.8rem;
+    font-size: 0.85rem;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(179,255,92,0.1); color: var(--accent3); }
+  .feedback.fail { background: rgba(255,77,109,0.1); color: var(--accent2); }
+
+  /* SCORE */
+  .score-board {
+    background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(179,255,92,0.05));
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-top: 1.5rem;
+    display: none;
+  }
+
+  .score-board.show { display: block; }
+
+  .score-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem;
+    color: var(--accent3);
+  }
+
+  .btn-reset {
+    margin-top: 1rem;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.2s;
+  }
+
+  .btn-reset:hover { opacity: 0.85; }
+
+  /* CASO PRÁCTICO */
+  .step {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--accent);
+    min-width: 2rem;
+    font-weight: 700;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin: 2px 3px 2px 0;
+    text-transform: uppercase;
+  }
+
+  .tag.cyan { background: rgba(0,229,255,0.15); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+  .tag.red { background: rgba(255,77,109,0.15); color: var(--accent2); border: 1px solid rgba(255,77,109,0.3); }
+  .tag.green { background: rgba(179,255,92,0.15); color: var(--accent3); border: 1px solid rgba(179,255,92,0.3); }
+
+  /* WAVEFORM */
+  .wave-svg { width: 100%; max-width: 600px; margin: 0 auto; display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .progress-bar-outer {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    margin: 1.5rem 0 0.5rem;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <div class="topic-label">Electrónica Analógica · Tema 3.4.6</div>
+    <h1>Amplificador<br>Diferenciador</h1>
+    <p class="subtitle">Caso de Estudio — Investigación completa con actividad interactiva</p>
+    <div class="authors">⚡ José Daniel &amp; Saltiel</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('teoria')">📘 Teoría</button>
+    <button class="tab" onclick="showTab('circuito')">🔌 Circuito</button>
+    <button class="tab" onclick="showTab('caso')">🔬 Caso Práctico</button>
+    <button class="tab" onclick="showTab('apps')">🌐 Aplicaciones</button>
+    <button class="tab" onclick="showTab('quiz')">🧠 Quiz</button>
+  </div>
+
+  <!-- ===================== TEORÍA ===================== -->
+  <div class="section active" id="teoria">
+
+    <div class="card">
+      <h2>¿Qué es el Amplificador Diferenciador?</h2>
+      <p>El <strong>amplificador diferenciador</strong> es un circuito basado en un Op-Amp que produce una salida proporcional a la <em>derivada en el tiempo</em> de la señal de entrada. Es decir, mide <strong>qué tan rápido cambia</strong> la señal de entrada.</p>
+      <p>Es la operación matemática inversa al integrador. Mientras el integrador "acumula", el diferenciador "detecta cambios".</p>
+
+      <h3>Principio fundamental</h3>
+      <p>Se basa en la relación corriente-voltaje del capacitor:</p>
+
+      <div class="formula-box">
+        <div class="formula">i = C · (dVin / dt)</div>
+        <div class="formula-label">Corriente a través de un capacitor es proporcional a la tasa de cambio del voltaje</div>
+      </div>
+
+      <p>Al hacer pasar esta corriente por la resistencia de retroalimentación R<sub>f</sub>, el Op-Amp genera la salida:</p>
+
+      <div class="formula-box">
+        <div class="formula">Vout = −R<sub>f</sub> · C · (dVin / dt)</div>
+        <div class="formula-label">Ecuación fundamental del Amplificador Diferenciador</div>
+      </div>
+
+      <p>El signo negativo indica <strong>inversión de fase</strong> de 180°, característica de los circuitos inversores.</p>
+    </div>
+
+    <div class="card">
+      <h2>Componentes y Función</h2>
+      <div class="highlight-grid">
+        <div class="highlight-item">
+          <div class="label">Capacitor (C)</div>
+          <div class="value">En la entrada — diferencia la señal. Permite el paso de corriente proporcional a dV/dt.</div>
+        </div>
+        <div class="highlight-item green">
+          <div class="label">Resistencia Rf</div>
+          <div class="value">En retroalimentación — convierte la corriente del capacitor en voltaje de salida.</div>
+        </div>
+        <div class="highlight-item red">
+          <div class="label">Resistencia R1</div>
+          <div class="value">En serie con C (versión práctica) — limita la ganancia a altas frecuencias y reduce ruido.</div>
+        </div>
+        <div class="highlight-item">
+          <div class="label">Op-Amp (U1)</div>
+          <div class="value">741, LM358 o similar. Opera en modo inversor con entrada en terminal negativa.</div>
+        </div>
+      </div>
+
+      <h3>Respuesta en frecuencia</h3>
+      <p>La ganancia del diferenciador <strong>aumenta con la frecuencia</strong>:</p>
+      <div class="formula-box">
+        <div class="formula">|Av| = 2π · f · R<sub>f</sub> · C</div>
+        <div class="formula-label">La ganancia es proporcional a la frecuencia (comportamiento contrario al integrador)</div>
+      </div>
+      <p>Esto lo hace sensible al ruido de alta frecuencia, por lo que se agrega R1 para crear un diferenciador práctico con frecuencia de corte: <strong>f<sub>c</sub> = 1/(2πR₁C)</strong></p>
+    </div>
+
+    <div class="card">
+      <h2>Respuesta a diferentes señales</h2>
+      <table>
+        <thead>
+          <tr><th>Señal de Entrada</th><th>Señal de Salida</th><th>Explicación</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Rampa (lineal)</td><td>Escalón DC</td><td>La derivada de una línea recta es constante</td></tr>
+          <tr><td>Cuadrada</td><td>Impulsos (picos)</td><td>La derivada existe solo en los flancos</td></tr>
+          <tr><td>Senoidal</td><td>Cosenoidal (desfasada)</td><td>d/dt(sin ωt) = ω·cos ωt</td></tr>
+          <tr><td>Triangular</td><td>Cuadrada</td><td>La derivada alterna entre +constante y -constante</td></tr>
+          <tr><td>DC puro</td><td>0 V</td><td>La derivada de una constante es cero</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== CIRCUITO ===================== -->
+  <div class="section" id="circuito">
+
+    <div class="card">
+      <h2>Diagrama del Circuito</h2>
+
+      <div class="circuit-container">
+        <svg viewBox="0 0 580 300" width="100%" class="wave-svg">
+          <!-- Background -->
+          <rect width="580" height="300" fill="#0d0d18"/>
+
+          <!-- Input wire -->
+          <line x1="20" y1="150" x2="80" y2="150" stroke="#00e5ff" stroke-width="2"/>
+          <text x="10" y="145" fill="#6b6b8a" font-size="10">Vin</text>
+
+          <!-- Capacitor -->
+          <line x1="80" y1="130" x2="80" y2="170" stroke="#00e5ff" stroke-width="2"/>
+          <line x1="95" y1="130" x2="95" y2="170" stroke="#00e5ff" stroke-width="2"/>
+          <line x1="80" y1="150" x2="60" y2="150" stroke="#00e5ff" stroke-width="2"/>
+          <line x1="95" y1="150" x2="140" y2="150" stroke="#00e5ff" stroke-width="2"/>
+          <text x="72" y="120" fill="#b3ff5c" font-size="11" font-family="Space Mono">C</text>
+
+          <!-- R1 (series) -->
+          <rect x="140" y="140" width="40" height="20" rx="3" fill="none" stroke="#ff4d6d" stroke-width="1.5"/>
+          <text x="148" y="131" fill="#ff4d6d" font-size="10" font-family="Space Mono">R1</text>
+          <line x1="180" y1="150" x2="220" y2="150" stroke="#00e5ff" stroke-width="2"/>
+
+          <!-- Op-Amp triangle -->
+          <polygon points="220,110 220,190 300,150" fill="none" stroke="#00e5ff" stroke-width="2"/>
+          <text x="245" y="155" fill="#00e5ff" font-size="11" font-family="Space Mono">U1</text>
+
+          <!-- Inverting input (-) -->
+          <line x1="200" y1="150" x2="220" y2="150" stroke="#00e5ff" stroke-width="2"/>
+          <text x="225" y="148" fill="#ff4d6d" font-size="12">−</text>
+
+          <!-- Non-inverting input (+) to GND -->
+          <line x1="220" y1="170" x2="200" y2="170" stroke="#00e5ff" stroke-width="2"/>
+          <line x1="200" y1="170" x2="200" y2="210" stroke="#00e5ff" stroke-width="2"/>
+          <line x1="185" y1="210" x2="215" y2="210" stroke="#00e5ff" stroke-width="2"/>
+          <line x1="191" y1="216" x2="209" y2="216" stroke="#00e5ff" stroke-width="1.5"/>
+          <line x1="196" y1="222" x2="204" y2="222" stroke="#00e5ff" stroke-width="1"/>
+          <text x="225" y="168" fill="#b3ff5c" font-size="12">+</text>
+          <text x="192" y="232" fill="#6b6b8a" font-size="10">GND</text>
+
+          <!-- Output wire -->
+          <line x1="300" y1="150" x2="360" y2="150" stroke="#00e5ff" stroke-width="2"/>
+          <line x1="360" y1="150" x2="360" y2="100" stroke="#00e5ff" stroke-width="2"/>
+
+          <!-- Feedback Rf -->
+          <line x1="220" y1="100" x2="360" y2="100" stroke="#00e5ff" stroke-width="2"/>
+          <rect x="265" y="90" width="50" height="20" rx="3" fill="none" stroke="#b3ff5c" stroke-width="1.5"/>
+          <text x="273" y="82" fill="#b3ff5c" font-size="11" font-family="Space Mono">Rf</text>
+
+          <!-- Output label -->
+          <line x1="360" y1="150" x2="420" y2="150" stroke="#00e5ff" stroke-width="2"/>
+          <text x="425" y="154" fill="#b3ff5c" font-size="11">Vout</text>
+
+          <!-- Load -->
+          <rect x="390" y="155" width="20" height="35" rx="3" fill="none" stroke="#6b6b8a" stroke-width="1"/>
+          <line x1="400" y1="155" x2="400" y2="150" stroke="#6b6b8a" stroke-width="1"/>
+          <line x1="400" y1="190" x2="400" y2="220" stroke="#6b6b8a" stroke-width="1"/>
+          <line x1="385" y1="220" x2="415" y2="220" stroke="#6b6b8a" stroke-width="1"/>
+          <line x1="390" y1="225" x2="410" y2="225" stroke="#6b6b8a" stroke-width="1"/>
+          <line x1="394" y1="230" x2="406" y2="230" stroke="#6b6b8a" stroke-width="1"/>
+          <text x="415" y="175" fill="#6b6b8a" font-size="9">RL</text>
+
+          <!-- Formula label -->
+          <text x="20" y="275" fill="#6b6b8a" font-size="11" font-family="Space Mono">Vout = −Rf·C·(dVin/dt)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Formas de Onda</h2>
+      <p>Visualización de cómo el diferenciador transforma diferentes señales de entrada:</p>
+
+      <div class="circuit-container">
+        <svg viewBox="0 0 540 220" width="100%" class="wave-svg">
+          <rect width="540" height="220" fill="#0d0d18"/>
+
+          <!-- Axes left (input) -->
+          <line x1="60" y1="20" x2="60" y2="190" stroke="#2a2a3d" stroke-width="1.5"/>
+          <line x1="60" y1="105" x2="250" y2="105" stroke="#2a2a3d" stroke-width="1.5"/>
+          <text x="65" y="15" fill="#6b6b8a" font-size="10" font-family="Space Mono">ENTRADA</text>
+
+          <!-- Ramp input -->
+          <polyline points="70,160 130,50 130,160 190,50 190,160 240,50" fill="none" stroke="#00e5ff" stroke-width="2"/>
+
+          <!-- Axes right (output) -->
+          <line x1="300" y1="20" x2="300" y2="190" stroke="#2a2a3d" stroke-width="1.5"/>
+          <line x1="300" y1="105" x2="500" y2="105" stroke="#2a2a3d" stroke-width="1.5"/>
+          <text x="305" y="15" fill="#6b6b8a" font-size="10" font-family="Space Mono">SALIDA (DERIVADA)</text>
+
+          <!-- Ramp → output square-like with spikes -->
+          <!-- Positive ramp → neg DC, negative ramp → pos DC, transitions → spikes -->
+          <line x1="310" y1="135" x2="360" y2="135" stroke="#b3ff5c" stroke-width="2"/>
+          <line x1="360" y1="135" x2="360" y2="75" stroke="#b3ff5c" stroke-width="2"/>
+          <line x1="360" y1="75" x2="400" y2="75" stroke="#b3ff5c" stroke-width="2"/>
+          <line x1="400" y1="75" x2="400" y2="135" stroke="#b3ff5c" stroke-width="2"/>
+          <line x1="400" y1="135" x2="450" y2="135" stroke="#b3ff5c" stroke-width="2"/>
+          <line x1="450" y1="135" x2="450" y2="75" stroke="#b3ff5c" stroke-width="2"/>
+          <line x1="450" y1="75" x2="490" y2="75" stroke="#b3ff5c" stroke-width="2"/>
+
+          <!-- Labels -->
+          <text x="60" y="205" fill="#00e5ff" font-size="10">Triangular → Cuadrada</text>
+          <text x="300" y="205" fill="#b3ff5c" font-size="10">Derivada = constante alternante</text>
+        </svg>
+      </div>
+
+      <h3>Interpretación</h3>
+      <p>Cuando la señal triangular sube con pendiente constante, la derivada es una constante positiva. Cuando baja, es una constante negativa. El resultado: una señal cuadrada perfecta.</p>
+    </div>
+
+    <div class="card">
+      <h2>Valores típicos de diseño</h2>
+      <table>
+        <thead>
+          <tr><th>Componente</th><th>Valor Típico</th><th>Efecto</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>C (capacitor)</td><td>0.1 µF – 10 µF</td><td>Mayor C → mayor sensibilidad a cambios lentos</td></tr>
+          <tr><td>Rf (retroalimentación)</td><td>10 kΩ – 100 kΩ</td><td>Mayor Rf → mayor ganancia del diferenciador</td></tr>
+          <tr><td>R1 (serie con C)</td><td>1 kΩ – 10 kΩ</td><td>Limita ganancia en altas frecuencias (reduce ruido)</td></tr>
+          <tr><td>Fuente de voltaje</td><td>±12V o ±15V</td><td>Determina el rango máximo de Vout</td></tr>
+        </tbody>
+      </table>
+
+      <div class="formula-box" style="margin-top:1rem">
+        <div class="formula">Ejemplo: Rf = 10kΩ, C = 1µF, f = 1kHz</div>
+        <div class="formula-label">|Av| = 2π × 1000 × 10000 × 0.000001 = <strong style="color:var(--accent3)">62.8</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CASO PRÁCTICO ===================== -->
+  <div class="section" id="caso">
+
+    <div class="card">
+      <h2>🔬 Caso de Estudio Real</h2>
+      <p><strong>Problema:</strong> Un ingeniero necesita detectar los <em>cambios abruptos de velocidad</em> de un motor industrial monitoreado por un sensor que genera voltaje proporcional a la velocidad (señal triangular). Los cambios bruscos indicarían fallos mecánicos.</p>
+
+      <h3>Planteamiento</h3>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <strong>Señal del sensor:</strong> Señal triangular que varía entre 0 y 5V, con frecuencia de 100 Hz representando ciclos de aceleración/desaceleración normal.
+          <br><span class="tag cyan">Vin</span><span class="tag green">triangular</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <strong>Requerimiento:</strong> Detectar cuando la tasa de cambio de velocidad supera un umbral (indica vibración anormal o golpe mecánico).
+          <br><span class="tag red">alerta</span><span class="tag cyan">derivada</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <strong>Solución con diferenciador:</strong> Diseñar un circuito diferenciador que convierta los cambios de velocidad en pulsos de amplitud proporcional. Pulsos altos → cambio anormal.
+          <br><span class="tag green">Vout = −Rf·C·dVin/dt</span>
+        </div>
+      </div>
+
+      <h3>Diseño del Circuito</h3>
+      <div class="formula-box">
+        <div class="formula">Datos: Rf = 47kΩ &nbsp;|&nbsp; C = 0.47µF &nbsp;|&nbsp; R1 = 4.7kΩ</div>
+        <div class="formula-label">Frecuencia de corte: fc = 1/(2π × 4700 × 0.00000047) ≈ 72 Hz</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula">|Av| en 100Hz = 2π × 100 × 47000 × 0.00000047 ≈ 13.9</div>
+        <div class="formula-label">Una rampa de 5V/ms genera: Vout ≈ −0.047 × 47000 × (5/0.01) ≈ −11.05 V</div>
+      </div>
+
+      <h3>Análisis de Resultados</h3>
+      <table>
+        <thead>
+          <tr><th>Condición del Motor</th><th>Señal Entrada</th><th>Vout Esperada</th><th>Decisión</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Normal (aceleración suave)</td><td>Rampa lenta 0→5V en 50ms</td><td>~−4.4 V</td><td>✅ Normal</td></tr>
+          <tr><td>Vibración leve</td><td>Rampa rápida 0→5V en 10ms</td><td>~−11 V</td><td>⚠️ Precaución</td></tr>
+          <tr><td>Golpe mecánico</td><td>Escalón abrupto</td><td>Pico saturado >±12V</td><td>🚨 Alarma</td></tr>
+          <tr><td>Motor detenido</td><td>DC constante</td><td>0 V</td><td>⏹️ Inactivo</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Conclusión del Caso</h3>
+      <p>El amplificador diferenciador permitió <strong>detectar y cuantificar anomalías mecánicas</strong> sin procesar la señal digitalmente. Al conectar la salida a un comparador con umbral de ±10V, se puede activar una alarma automática cuando Vout supera ese valor, protegiendo el motor.</p>
+      <p>Este es un ejemplo real de cómo el diferenciador actúa como detector de cambios en sistemas de control industrial.</p>
+    </div>
+
+    <div class="card">
+      <h2>Ventajas y Desventajas</h2>
+      <div class="highlight-grid">
+        <div class="highlight-item green">
+          <div class="label">✅ Ventajas</div>
+          <div class="value">
+            • Detecta cambios bruscos (flancos)<br>
+            • Simple con pocos componentes<br>
+            • Opera en tiempo real (analógico)<br>
+            • Útil para detección de bordes en señales
+          </div>
+        </div>
+        <div class="highlight-item red">
+          <div class="label">⚠️ Desventajas</div>
+          <div class="value">
+            • Muy sensible al ruido de alta frecuencia<br>
+            • Ganancia crece indefinidamente con f<br>
+            • Puede saturarse fácilmente<br>
+            • Requiere R1 para uso práctico
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== APLICACIONES ===================== -->
+  <div class="section" id="apps">
+    <div class="card">
+      <h2>Aplicaciones Reales</h2>
+
+      <h3>🏭 Industrial</h3>
+      <p>Detección de cambios bruscos en sensores de velocidad, presión o temperatura. Se usa en <strong>sistemas de protección de maquinaria</strong> donde un cambio rápido indica un fallo.</p>
+
+      <h3>📡 Telecomunicaciones</h3>
+      <p>En demoduladores FM, el diferenciador extrae la información de frecuencia a partir de señales moduladas. También en <strong>detección de flancos para sincronización de señales digitales</strong>.</p>
+
+      <h3>🏥 Biomédica</h3>
+      <p>En electrocardiografía (ECG), el diferenciador detecta los picos R del corazón para medir frecuencia cardíaca. El complejo QRS tiene cambios muy rápidos que el diferenciador amplifica notablemente.</p>
+
+      <h3>🎵 Audio</h3>
+      <p>Ecualizadores de alta frecuencia. El diferenciador actúa como un <strong>filtro pasa-altas activo</strong>, amplificando los agudos y atenuando los graves, útil en procesamiento de audio.</p>
+
+      <h3>🤖 Control automático</h3>
+      <p>En controladores PID (Proporcional-Integral-Derivativo), el término <strong>D (derivativo)</strong> se implementa físicamente con un diferenciador Op-Amp. Predice el error futuro para mejorar la respuesta del sistema.</p>
+
+      <h3>📷 Procesamiento de imágenes analógico</h3>
+      <p>Detección de bordes en imágenes con cámaras analógicas. Los bordes son zonas de cambio brusco de intensidad — exactamente lo que el diferenciador detecta mejor.</p>
+    </div>
+
+    <div class="card">
+      <h2>Comparativa: Diferenciador vs Integrador</h2>
+      <table>
+        <thead>
+          <tr><th>Característica</th><th>Diferenciador</th><th>Integrador</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Operación matemática</td><td>Derivada (dVin/dt)</td><td>Integral (∫Vdt)</td></tr>
+          <tr><td>Elemento en entrada</td><td>Capacitor C</td><td>Resistor R</td></tr>
+          <tr><td>Elemento en retroalim.</td><td>Resistor Rf</td><td>Capacitor Cf</td></tr>
+          <tr><td>Ganancia vs frecuencia</td><td>Aumenta con f</td><td>Disminuye con f</td></tr>
+          <tr><td>Señal rampa → salida</td><td>Escalón (constante)</td><td>Parábola</td></tr>
+          <tr><td>Señal cuadrada → salida</td><td>Impulsos (picos)</td><td>Triangular</td></tr>
+          <tr><td>Sensibilidad al ruido</td><td>Alta (amplifica ruido)</td><td>Baja (promedia el ruido)</td></tr>
+          <tr><td>Aplicación típica</td><td>Detección de cambios</td><td>Generación de rampa/forma</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== QUIZ ===================== -->
+  <div class="section" id="quiz">
+
+    <div class="card" style="margin-bottom:1rem">
+      <h2>🧠 Evalúa tu conocimiento</h2>
+      <p>Responde las preguntas sobre el Amplificador Diferenciador. Al terminar verás tu puntuación.</p>
+
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progressBar"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">0 / 8 respondidas</div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="quiz-question" id="q1">
+      <div class="quiz-q"><span>P1</span> ¿Cuál es la operación matemática que realiza el amplificador diferenciador sobre la señal de entrada?</div>
+      <div class="options">
+        <button class="option" onclick="answer(this,'q1',false)">Integración en el tiempo</button>
+        <button class="option" onclick="answer(this,'q1',true)">Derivada respecto al tiempo</button>
+        <button class="option" onclick="answer(this,'q1',false)">Suma de dos señales</button>
+        <button class="option" onclick="answer(this,'q1',false)">Multiplicación por una constante</button>
+      </div>
+      <div class="feedback" id="fb-q1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-question" id="q2">
+      <div class="quiz-q"><span>P2</span> En el diferenciador básico, ¿dónde se coloca el capacitor?</div>
+      <div class="options">
+        <button class="option" onclick="answer(this,'q2',false)">En la retroalimentación</button>
+        <button class="option" onclick="answer(this,'q2',false)">En la entrada no inversora</button>
+        <button class="option" onclick="answer(this,'q2',true)">En la entrada (entre Vin y la terminal inversora)</button>
+        <button class="option" onclick="answer(this,'q2',false)">En paralelo con la fuente de voltaje</button>
+      </div>
+      <div class="feedback" id="fb-q2"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-question" id="q3">
+      <div class="quiz-q"><span>P3</span> ¿Qué señal de salida produce el diferenciador cuando la entrada es una señal triangular?</div>
+      <div class="options">
+        <button class="option" onclick="answer(this,'q3',false)">Señal senoidal</button>
+        <button class="option" onclick="answer(this,'q3',true)">Señal cuadrada</button>
+        <button class="option" onclick="answer(this,'q3',false)">Señal triangular amplificada</button>
+        <button class="option" onclick="answer(this,'q3',false)">Señal rampa</button>
+      </div>
+      <div class="feedback" id="fb-q3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-question" id="q4">
+      <div class="quiz-q"><span>P4</span> La ecuación de salida del diferenciador es: Vout = −Rf·C·(dVin/dt). ¿Qué indica el signo negativo?</div>
+      <div class="options">
+        <button class="option" onclick="answer(this,'q4',false)">Que la ganancia es menor que 1</button>
+        <button class="option" onclick="answer(this,'q4',true)">Que hay inversión de fase de 180°</button>
+        <button class="option" onclick="answer(this,'q4',false)">Que el circuito solo funciona con señales negativas</button>
+        <button class="option" onclick="answer(this,'q4',false)">Que el capacitor está al revés</button>
+      </div>
+      <div class="feedback" id="fb-q4"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-question" id="q5">
+      <div class="quiz-q"><span>P5</span> ¿Por qué se agrega una resistencia R1 en serie con el capacitor en el diferenciador práctico?</div>
+      <div class="options">
+        <button class="option" onclick="answer(this,'q5',false)">Para aumentar la ganancia a toda frecuencia</button>
+        <button class="option" onclick="answer(this,'q5',false)">Para cambiar la operación a integrador</button>
+        <button class="option" onclick="answer(this,'q5',true)">Para limitar la ganancia en altas frecuencias y reducir el ruido</button>
+        <button class="option" onclick="answer(this,'q5',false)">Para invertir la señal de salida</button>
+      </div>
+      <div class="feedback" id="fb-q5"></div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="quiz-question" id="q6">
+      <div class="quiz-q"><span>P6</span> ¿Qué sucede con la salida del diferenciador cuando la entrada es un voltaje DC constante?</div>
+      <div class="options">
+        <button class="option" onclick="answer(this,'q6',false)">La salida es igual al voltaje de entrada</button>
+        <button class="option" onclick="answer(this,'q6',false)">La salida satura al voltaje de alimentación</button>
+        <button class="option" onclick="answer(this,'q6',true)">La salida es 0 V</button>
+        <button class="option" onclick="answer(this,'q6',false)">La salida oscila aleatoriamente</button>
+      </div>
+      <div class="feedback" id="fb-q6"></div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="quiz-question" id="q7">
+      <div class="quiz-q"><span>P7</span> En el controlador PID, ¿cuál término se implementa físicamente con un diferenciador?</div>
+      <div class="options">
+        <button class="option" onclick="answer(this,'q7',false)">Término Proporcional (P)</button>
+        <button class="option" onclick="answer(this,'q7',false)">Término Integral (I)</button>
+        <button class="option" onclick="answer(this,'q7',true)">Término Derivativo (D)</button>
+        <button class="option" onclick="answer(this,'q7',false)">Término de Fase (F)</button>
+      </div>
+      <div class="feedback" id="fb-q7"></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="quiz-question" id="q8">
+      <div class="quiz-q"><span>P8</span> Si Rf = 10kΩ y C = 1µF, ¿cuál es la ganancia del diferenciador a 500 Hz?</div>
+      <div class="options">
+        <button class="option" onclick="answer(this,'q8',false)">~10</button>
+        <button class="option" onclick="answer(this,'q8',true)">~31.4</button>
+        <button class="option" onclick="answer(this,'q8',false)">~62.8</button>
+        <button class="option" onclick="answer(this,'q8',false)">~5</button>
+      </div>
+      <div class="feedback" id="fb-q8"></div>
+    </div>
+
+    <!-- Score board -->
+    <div class="score-board" id="scoreBoard">
+      <div style="font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--muted);margin-bottom:0.5rem;letter-spacing:2px">PUNTUACIÓN FINAL</div>
+      <div class="score-num" id="scoreNum">0/8</div>
+      <div id="scoreMsg" style="margin-top:0.5rem;color:#c8c8e0;font-size:0.95rem"></div>
+      <button class="btn-reset" onclick="resetQuiz()">↺ REINTENTAR</button>
+    </div>
+
+  </div><!-- end quiz section -->
+
+</div><!-- end container -->
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  const answers = {
+    q1: "La derivada respecto al tiempo mide la tasa de cambio de la señal.",
+    q2: "El capacitor va entre Vin y la terminal inversora del Op-Amp.",
+    q3: "La derivada de una señal triangular (pendientes constantes) produce una señal cuadrada.",
+    q4: "El circuito es inversor, por eso la salida está desfasada 180°.",
+    q5: "R1 crea un polo que limita la ganancia máxima y evita amplificación de ruido de alta frecuencia.",
+    q6: "La derivada de una constante es cero, por lo que Vout = 0.",
+    q7: "El término D (Derivativo) predice el error futuro y se implementa con un diferenciador.",
+    q8: "|Av| = 2π × 500 × 10000 × 0.000001 = 2π × 5 ≈ 31.4"
+  };
+
+  let score = 0;
+  let answered = 0;
+  const total = 8;
+
+  function answer(btn, qid, correct) {
+    const q = document.getElementById(qid);
+    if (q.querySelector('.correct') || q.querySelector('.wrong')) return; // already answered
+
+    const opts = q.querySelectorAll('.option');
+    opts.forEach(o => o.disabled = true);
+
+    const fb = document.getElementById('fb-' + qid);
+    if (correct) {
+      btn.classList.add('correct');
+      fb.className = 'feedback show ok';
+      fb.textContent = '✅ ¡Correcto! ' + answers[qid];
+      score++;
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback show fail';
+      fb.textContent = '❌ Incorrecto. ' + answers[qid];
+      // highlight correct
+      opts.forEach(o => {
+        if (o.onclick.toString().includes('true')) o.classList.add('correct');
+      });
+    }
+
+    answered++;
+    updateProgress();
+    if (answered === total) showScore();
+  }
+
+  function updateProgress() {
+    const pct = (answered / total) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = answered + ' / ' + total + ' respondidas';
+  }
+
+  function showScore() {
+    const sb = document.getElementById('scoreBoard');
+    sb.classList.add('show');
+    document.getElementById('scoreNum').textContent = score + '/' + total;
+    const msgs = [
+      [8,'🏆 ¡Perfecto! Dominas el tema del diferenciador.'],
+      [6,'⭐ ¡Muy bien! Buen conocimiento del tema.'],
+      [4,'📚 Bien, pero revisa los puntos donde fallaste.'],
+      [0,'💡 Estudia la teoría de nuevo e inténtalo otra vez.']
+    ];
+    for (const [min, msg] of msgs) {
+      if (score >= min) { document.getElementById('scoreMsg').textContent = msg; break; }
+    }
+  }
+
+  function resetQuiz() {
+    score = 0; answered = 0;
+    document.querySelectorAll('.quiz-question').forEach(q => {
+      q.querySelectorAll('.option').forEach(o => {
+        o.disabled = false;
+        o.classList.remove('correct','wrong');
+      });
+      q.querySelectorAll('.feedback').forEach(f => { f.className = 'feedback'; f.textContent = ''; });
+    });
+    document.getElementById('scoreBoard').classList.remove('show');
+    updateProgress();
+  }
+</script>
+</body>
+</html>
